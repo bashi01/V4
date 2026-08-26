@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#111827">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Turnusplan">
+<title>Turnusplan GEN 25 A</title>
+<link rel="manifest" href="manifest.json">
+<style>
+*{box-sizing:border-box}
+:root{--bg:#f4f6fa;--card:#fff;--text:#111827;--muted:#6b7280;--line:#e5e7eb;--blue:#2563eb;--green:#16a34a;--red:#dc2626;--yellow:#d97706}
+body.dark{--bg:#0b1220;--card:#121a29;--text:#f3f4f6;--muted:#9ca3af;--line:#263244}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",sans-serif;transition:.2s}
+header{background:#111827;color:white;padding:calc(16px + env(safe-area-inset-top)) 16px 15px;position:sticky;top:0;z-index:20}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+h1{margin:0;font-size:23px}.sub{font-size:12px;opacity:.65;margin-top:3px}
+.icon{border:0;border-radius:12px;background:#273244;color:white;padding:10px 12px;font-size:18px}
+main{max-width:950px;margin:auto;padding:12px 12px calc(85px + env(safe-area-inset-bottom))}
+.nav{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-bottom:12px}
+.nav button,.filter{border:1px solid var(--line);border-radius:12px;padding:10px 5px;background:var(--card);color:var(--text);font-weight:700;min-height:44px}
+.nav .active{background:var(--blue);color:white;border-color:var(--blue)}
+.view{display:none}.view.active{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:15px;margin-bottom:11px;box-shadow:0 3px 14px #0000000a}
+.hero{background:linear-gradient(135deg,#2563eb,#1d4ed8);color:white;border:0}
+.big{font-size:27px;font-weight:850}.muted{color:var(--muted);font-size:13px}
+.hero .muted{color:#dbeafe}
+.badge{display:inline-block;padding:5px 8px;border-radius:8px;font-weight:800;font-size:12px;margin-top:7px;background:#e8f1ff;color:#1565c0}
+.badge.T{background:#ececec;color:#333}.badge.U{background:#ffe5e5;color:#c62828}.badge.X{background:#fff4cc;color:#8a6500}.badge.SZP{background:#e8f5e9;color:#2e7d32}
+.statgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.stat{background:#ffffff1c;border-radius:12px;padding:10px;text-align:center}.stat b{display:block;font-size:21px}
+textarea,input,select{font:inherit;color:var(--text);background:var(--card)}
+textarea{width:100%;min-height:115px;border:1px solid var(--line);border-radius:12px;padding:11px;resize:vertical;outline:none;margin-top:8px}
+textarea:focus,input:focus,select:focus{border-color:var(--blue);outline:none}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.priority{display:flex;gap:5px}.priority button{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:9px;padding:7px 9px;font-size:12px;min-height:40px}
+.priority button.sel{background:#fee2e2;border-color:#fca5a5;color:#b91c1c}
+.done{text-decoration:line-through;opacity:.55}
+.weekhead{display:flex;justify-content:space-between;font-weight:800;margin-bottom:10px}
+.days{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}.mini{padding:9px;border:1px solid var(--line);border-radius:11px;background:var(--bg);min-height:100px}
+.mini strong{display:block;font-size:12px}.mini small{color:var(--muted)}.mini .dot{display:block;margin-top:7px;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.search{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;margin-bottom:10px}
+.progress{height:9px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:8px}.bar{height:100%;background:var(--green);width:0}
+.check{display:flex;gap:9px;align-items:center;margin-top:10px}input[type=checkbox]{width:21px;height:21px}
+.tasktitle{font-weight:800;margin-top:9px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.actions button{border:0;border-radius:11px;padding:11px;font-weight:700;background:var(--blue);color:white}.actions .secondary{background:var(--bg);color:var(--text);border:1px solid var(--line)}
+.empty{text-align:center;padding:30px;color:var(--muted)}
+.taskbox{margin-top:8px}.taskrow{display:flex;gap:8px;align-items:center;margin-top:8px}
+.taskrow input[type=text]{flex:1;min-width:0;border:1px solid var(--line);border-radius:11px;padding:11px;min-height:44px}
+.taskitem{display:flex;gap:8px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line)}
+.taskitem:last-child{border-bottom:0}.taskitem span{flex:1;min-width:0;word-break:break-word}
+.taskitem button{border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:9px;min-width:40px;min-height:40px}
+.addbtn{border:0;background:var(--blue);color:white;border-radius:11px;padding:11px 14px;font-weight:800;min-height:44px}
+.settings-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.setting-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.setting-card h3{margin:0 0 8px}.setting-card label{display:block;font-size:13px;font-weight:700;margin:8px 0 5px}
+.setting-card select,.setting-card input[type=color]{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:8px}
+.colorline{display:grid;grid-template-columns:1fr 55px;gap:8px;align-items:center}
+.colorline input[type=color]{padding:3px;height:44px}
+.danger{border:1px solid #fecaca!important;background:#fff1f2!important;color:#b91c1c!important}
+body.compact .card{padding:11px;margin-bottom:8px}body.compact .big{font-size:23px}
+@media(max-width:650px){.settings-grid{grid-template-columns:1fr}.nav button{font-size:11px;padding:9px 2px}}
+
+.bottom{position:fixed;bottom:0;left:0;right:0;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:#ffffffdd;backdrop-filter:blur(15px);border-top:1px solid var(--line);z-index:30}
+.bottom button{width:100%;border:0;border-radius:14px;background:var(--blue);color:#fff;padding:13px;font-weight:800}
+body.dark .bottom{background:#111827dd}
+@media(max-width:650px){.days{grid-template-columns:1fr}.nav button{font-size:12px}}
+</style>
+</head>
+<body>
+<header><div class="top"><div><h1>Turnusplan</h1><div class="sub">GEN 25 A · 2. Ausbildungsjahr</div></div><button class="icon" id="theme">☾</button></div></header>
+<main>
+<div class="nav">
+<button class="active" data-tab="today">Heute</button>
+<button data-tab="week">Woche</button>
+<button data-tab="tasks">Aufgaben</button>
+<button data-tab="all">Kalender</button>
+<button data-tab="settings">⚙️</button>
+</div>
+<section id="today" class="view active"></section>
+<section id="week" class="view"></section>
+<section id="tasks" class="view"></section>
+<section id="all" class="view">
+<input class="search" id="search" placeholder="🔎 KW, Datum oder Aufgabe suchen …">
+<div id="calendar"></div>
+</section>
+<section id="settings" class="view">
+<div class="card">
+  <div class="big" style="font-size:22px">Einstellungen</div>
+  <div class="muted">Passe das Aussehen und die Farben deines Turnusplans an.</div>
+</div>
+<div class="settings-grid">
+  <div class="setting-card">
+    <h3>🎨 Darstellung</h3>
+    <label for="themeMode">Farbschema</label>
+    <select id="themeMode">
+      <option value="system">System</option>
+      <option value="light">Hell</option>
+      <option value="dark">Dunkel</option>
+    </select>
+    <label for="accentMode">Akzentfarbe</label>
+    <select id="accentMode">
+      <option value="#2563eb">Blau</option>
+      <option value="#7c3aed">Violett</option>
+      <option value="#059669">Grün</option>
+      <option value="#dc2626">Rot</option>
+      <option value="#d97706">Orange</option>
+      <option value="#db2777">Pink</option>
+    </select>
+    <label for="densityMode">Ansicht</label>
+    <select id="densityMode">
+      <option value="normal">Normal</option>
+      <option value="compact">Kompakt</option>
+    </select>
+  </div>
+  <div class="setting-card">
+    <h3>🕒 Schichtfarben</h3>
+    <div class="colorline"><label>P – Praxis</label><input type="color" id="cP"></div>
+    <div class="colorline"><label>T – Theorie</label><input type="color" id="cT"></div>
+    <div class="colorline"><label>U – Urlaub</label><input type="color" id="cU"></div>
+    <div class="colorline"><label>X – Nicht frei</label><input type="color" id="cX"></div>
+    <div class="colorline"><label>SZP</label><input type="color" id="cSZP"></div>
+  </div>
+</div>
+<div class="card">
+  <h3 style="margin-top:0">💾 Daten</h3>
+  <div class="muted">Aufgaben und Einstellungen werden lokal auf diesem Gerät gespeichert.</div>
+  <div class="actions">
+    <button class="secondary" id="exportData">Daten exportieren</button>
+    <button class="secondary" id="importData">Daten importieren</button>
+  </div>
+  <input id="importFile" type="file" accept=".json,application/json" style="display:none">
+  <button class="actions danger" id="resetData" style="width:100%;margin-top:8px">Alles zurücksetzen</button>
+</div>
+</section>
+</main>
+<div class="bottom"><button onclick="goToday()">📍 Zum heutigen Tag</button></div>
+
+<script>
+const schedule=[{"date": "2026-08-31", "display": "31.08.2026", "day": "Mo", "kw": 36, "type": "P"}, {"date": "2026-09-01", "display": "01.09.2026", "day": "Di", "kw": 36, "type": "P"}, {"date": "2026-09-02", "display": "02.09.2026", "day": "Mi", "kw": 36, "type": "P"}, {"date": "2026-09-03", "display": "03.09.2026", "day": "Do", "kw": 36, "type": "P"}, {"date": "2026-09-04", "display": "04.09.2026", "day": "Fr", "kw": 36, "type": "P"}, {"date": "2026-09-07", "display": "07.09.2026", "day": "Mo", "kw": 37, "type": "P"}, {"date": "2026-09-08", "display": "08.09.2026", "day": "Di", "kw": 37, "type": "P"}, {"date": "2026-09-09", "display": "09.09.2026", "day": "Mi", "kw": 37, "type": "P"}, {"date": "2026-09-10", "display": "10.09.2026", "day": "Do", "kw": 37, "type": "P"}, {"date": "2026-09-11", "display": "11.09.2026", "day": "Fr", "kw": 37, "type": "P"}, {"date": "2026-09-14", "display": "14.09.2026", "day": "Mo", "kw": 38, "type": "P"}, {"date": "2026-09-15", "display": "15.09.2026", "day": "Di", "kw": 38, "type": "P"}, {"date": "2026-09-16", "display": "16.09.2026", "day": "Mi", "kw": 38, "type": "P"}, {"date": "2026-09-17", "display": "17.09.2026", "day": "Do", "kw": 38, "type": "P"}, {"date": "2026-09-18", "display": "18.09.2026", "day": "Fr", "kw": 38, "type": "P"}, {"date": "2026-09-21", "display": "21.09.2026", "day": "Mo", "kw": 39, "type": "P"}, {"date": "2026-09-22", "display": "22.09.2026", "day": "Di", "kw": 39, "type": "P"}, {"date": "2026-09-23", "display": "23.09.2026", "day": "Mi", "kw": 39, "type": "P"}, {"date": "2026-09-24", "display": "24.09.2026", "day": "Do", "kw": 39, "type": "P"}, {"date": "2026-09-25", "display": "25.09.2026", "day": "Fr", "kw": 39, "type": "P"}, {"date": "2026-09-28", "display": "28.09.2026", "day": "Mo", "kw": 40, "type": "P"}, {"date": "2026-09-29", "display": "29.09.2026", "day": "Di", "kw": 40, "type": "P"}, {"date": "2026-09-30", "display": "30.09.2026", "day": "Mi", "kw": 40, "type": "P"}, {"date": "2026-10-01", "display": "01.10.2026", "day": "Do", "kw": 40, "type": "P"}, {"date": "2026-10-02", "display": "02.10.2026", "day": "Fr", "kw": 40, "type": "P"}, {"date": "2026-10-05", "display": "05.10.2026", "day": "Mo", "kw": 41, "type": "P"}, {"date": "2026-10-06", "display": "06.10.2026", "day": "Di", "kw": 41, "type": "P"}, {"date": "2026-10-07", "display": "07.10.2026", "day": "Mi", "kw": 41, "type": "P"}, {"date": "2026-10-08", "display": "08.10.2026", "day": "Do", "kw": 41, "type": "P"}, {"date": "2026-10-09", "display": "09.10.2026", "day": "Fr", "kw": 41, "type": "P"}, {"date": "2026-10-12", "display": "12.10.2026", "day": "Mo", "kw": 42, "type": "P"}, {"date": "2026-10-13", "display": "13.10.2026", "day": "Di", "kw": 42, "type": "P"}, {"date": "2026-10-14", "display": "14.10.2026", "day": "Mi", "kw": 42, "type": "P"}, {"date": "2026-10-15", "display": "15.10.2026", "day": "Do", "kw": 42, "type": "P"}, {"date": "2026-10-16", "display": "16.10.2026", "day": "Fr", "kw": 42, "type": "P"}, {"date": "2026-10-19", "display": "19.10.2026", "day": "Mo", "kw": 43, "type": "P"}, {"date": "2026-10-20", "display": "20.10.2026", "day": "Di", "kw": 43, "type": "U"}, {"date": "2026-10-21", "display": "21.10.2026", "day": "Mi", "kw": 43, "type": "U"}, {"date": "2026-10-22", "display": "22.10.2026", "day": "Do", "kw": 43, "type": "U"}, {"date": "2026-10-23", "display": "23.10.2026", "day": "Fr", "kw": 43, "type": "U"}, {"date": "2026-10-26", "display": "26.10.2026", "day": "Mo", "kw": 44, "type": "U"}, {"date": "2026-10-27", "display": "27.10.2026", "day": "Di", "kw": 44, "type": "U"}, {"date": "2026-10-28", "display": "28.10.2026", "day": "Mi", "kw": 44, "type": "U"}, {"date": "2026-10-29", "display": "29.10.2026", "day": "Do", "kw": 44, "type": "U"}, {"date": "2026-10-30", "display": "30.10.2026", "day": "Fr", "kw": 44, "type": "U"}, {"date": "2026-11-02", "display": "02.11.2026", "day": "Mo", "kw": 45, "type": "T"}, {"date": "2026-11-03", "display": "03.11.2026", "day": "Di", "kw": 45, "type": "T"}, {"date": "2026-11-04", "display": "04.11.2026", "day": "Mi", "kw": 45, "type": "T"}, {"date": "2026-11-05", "display": "05.11.2026", "day": "Do", "kw": 45, "type": "T"}, {"date": "2026-11-06", "display": "06.11.2026", "day": "Fr", "kw": 45, "type": "T"}, {"date": "2026-11-09", "display": "09.11.2026", "day": "Mo", "kw": 46, "type": "T"}, {"date": "2026-11-10", "display": "10.11.2026", "day": "Di", "kw": 46, "type": "T"}, {"date": "2026-11-11", "display": "11.11.2026", "day": "Mi", "kw": 46, "type": "T"}, {"date": "2026-11-12", "display": "12.11.2026", "day": "Do", "kw": 46, "type": "T"}, {"date": "2026-11-13", "display": "13.11.2026", "day": "Fr", "kw": 46, "type": "T"}, {"date": "2026-11-16", "display": "16.11.2026", "day": "Mo", "kw": 47, "type": "T"}, {"date": "2026-11-17", "display": "17.11.2026", "day": "Di", "kw": 47, "type": "T"}, {"date": "2026-11-18", "display": "18.11.2026", "day": "Mi", "kw": 47, "type": "T"}, {"date": "2026-11-19", "display": "19.11.2026", "day": "Do", "kw": 47, "type": "T"}, {"date": "2026-11-20", "display": "20.11.2026", "day": "Fr", "kw": 47, "type": "T"}, {"date": "2026-11-23", "display": "23.11.2026", "day": "Mo", "kw": 48, "type": "T"}, {"date": "2026-11-24", "display": "24.11.2026", "day": "Di", "kw": 48, "type": "T"}, {"date": "2026-11-25", "display": "25.11.2026", "day": "Mi", "kw": 48, "type": "T"}, {"date": "2026-11-26", "display": "26.11.2026", "day": "Do", "kw": 48, "type": "T"}, {"date": "2026-11-27", "display": "27.11.2026", "day": "Fr", "kw": 48, "type": "T"}, {"date": "2026-11-30", "display": "30.11.2026", "day": "Mo", "kw": 49, "type": "T"}, {"date": "2026-12-01", "display": "01.12.2026", "day": "Di", "kw": 49, "type": "T"}, {"date": "2026-12-02", "display": "02.12.2026", "day": "Mi", "kw": 49, "type": "T"}, {"date": "2026-12-03", "display": "03.12.2026", "day": "Do", "kw": 49, "type": "T"}, {"date": "2026-12-04", "display": "04.12.2026", "day": "Fr", "kw": 49, "type": "T"}, {"date": "2026-12-07", "display": "07.12.2026", "day": "Mo", "kw": 50, "type": "T"}, {"date": "2026-12-08", "display": "08.12.2026", "day": "Di", "kw": 50, "type": "T"}, {"date": "2026-12-09", "display": "09.12.2026", "day": "Mi", "kw": 50, "type": "T"}, {"date": "2026-12-10", "display": "10.12.2026", "day": "Do", "kw": 50, "type": "T"}, {"date": "2026-12-11", "display": "11.12.2026", "day": "Fr", "kw": 50, "type": "T"}, {"date": "2026-12-14", "display": "14.12.2026", "day": "Mo", "kw": 51, "type": "T"}, {"date": "2026-12-15", "display": "15.12.2026", "day": "Di", "kw": 51, "type": "T"}, {"date": "2026-12-16", "display": "16.12.2026", "day": "Mi", "kw": 51, "type": "T"}, {"date": "2026-12-17", "display": "17.12.2026", "day": "Do", "kw": 51, "type": "T"}, {"date": "2026-12-18", "display": "18.12.2026", "day": "Fr", "kw": 51, "type": "T"}, {"date": "2026-12-21", "display": "21.12.2026", "day": "Mo", "kw": 52, "type": "P"}, {"date": "2026-12-22", "display": "22.12.2026", "day": "Di", "kw": 52, "type": "P"}, {"date": "2026-12-23", "display": "23.12.2026", "day": "Mi", "kw": 52, "type": "X"}, {"date": "2026-12-24", "display": "24.12.2026", "day": "Do", "kw": 52, "type": "X"}, {"date": "2026-12-25", "display": "25.12.2026", "day": "Fr", "kw": 52, "type": "X"}, {"date": "2026-12-28", "display": "28.12.2026", "day": "Mo", "kw": 53, "type": "P"}, {"date": "2026-12-29", "display": "29.12.2026", "day": "Di", "kw": 53, "type": "P"}, {"date": "2026-12-30", "display": "30.12.2026", "day": "Mi", "kw": 53, "type": "P"}, {"date": "2026-12-31", "display": "31.12.2026", "day": "Do", "kw": 53, "type": "P"}, {"date": "2027-01-01", "display": "01.01.2027", "day": "Fr", "kw": 53, "type": "X"}, {"date": "2027-01-04", "display": "04.01.2027", "day": "Mo", "kw": 1, "type": "P"}, {"date": "2027-01-05", "display": "05.01.2027", "day": "Di", "kw": 1, "type": "P"}, {"date": "2027-01-06", "display": "06.01.2027", "day": "Mi", "kw": 1, "type": "P"}, {"date": "2027-01-07", "display": "07.01.2027", "day": "Do", "kw": 1, "type": "X"}, {"date": "2027-01-08", "display": "08.01.2027", "day": "Fr", "kw": 1, "type": "P"}, {"date": "2027-01-11", "display": "11.01.2027", "day": "Mo", "kw": 2, "type": "P"}, {"date": "2027-01-12", "display": "12.01.2027", "day": "Di", "kw": 2, "type": "P"}, {"date": "2027-01-13", "display": "13.01.2027", "day": "Mi", "kw": 2, "type": "P"}, {"date": "2027-01-14", "display": "14.01.2027", "day": "Do", "kw": 2, "type": "P"}, {"date": "2027-01-15", "display": "15.01.2027", "day": "Fr", "kw": 2, "type": "P"}, {"date": "2027-01-18", "display": "18.01.2027", "day": "Mo", "kw": 3, "type": "P"}, {"date": "2027-01-19", "display": "19.01.2027", "day": "Di", "kw": 3, "type": "P"}, {"date": "2027-01-20", "display": "20.01.2027", "day": "Mi", "kw": 3, "type": "P"}, {"date": "2027-01-21", "display": "21.01.2027", "day": "Do", "kw": 3, "type": "P"}, {"date": "2027-01-22", "display": "22.01.2027", "day": "Fr", "kw": 3, "type": "P"}, {"date": "2027-01-25", "display": "25.01.2027", "day": "Mo", "kw": 4, "type": "T"}, {"date": "2027-01-26", "display": "26.01.2027", "day": "Di", "kw": 4, "type": "T"}, {"date": "2027-01-27", "display": "27.01.2027", "day": "Mi", "kw": 4, "type": "T"}, {"date": "2027-01-28", "display": "28.01.2027", "day": "Do", "kw": 4, "type": "T"}, {"date": "2027-01-29", "display": "29.01.2027", "day": "Fr", "kw": 4, "type": "T"}, {"date": "2027-02-01", "display": "01.02.2027", "day": "Mo", "kw": 5, "type": "U"}, {"date": "2027-02-02", "display": "02.02.2027", "day": "Di", "kw": 5, "type": "U"}, {"date": "2027-02-03", "display": "03.02.2027", "day": "Mi", "kw": 5, "type": "U"}, {"date": "2027-02-04", "display": "04.02.2027", "day": "Do", "kw": 5, "type": "U"}, {"date": "2027-02-05", "display": "05.02.2027", "day": "Fr", "kw": 5, "type": "U"}, {"date": "2027-02-08", "display": "08.02.2027", "day": "Mo", "kw": 6, "type": "T"}, {"date": "2027-02-09", "display": "09.02.2027", "day": "Di", "kw": 6, "type": "T"}, {"date": "2027-02-10", "display": "10.02.2027", "day": "Mi", "kw": 6, "type": "T"}, {"date": "2027-02-11", "display": "11.02.2027", "day": "Do", "kw": 6, "type": "T"}, {"date": "2027-02-12", "display": "12.02.2027", "day": "Fr", "kw": 6, "type": "T"}, {"date": "2027-02-15", "display": "15.02.2027", "day": "Mo", "kw": 7, "type": "T"}, {"date": "2027-02-16", "display": "16.02.2027", "day": "Di", "kw": 7, "type": "T"}, {"date": "2027-02-17", "display": "17.02.2027", "day": "Mi", "kw": 7, "type": "T"}, {"date": "2027-02-18", "display": "18.02.2027", "day": "Do", "kw": 7, "type": "T"}, {"date": "2027-02-19", "display": "19.02.2027", "day": "Fr", "kw": 7, "type": "T"}, {"date": "2027-02-22", "display": "22.02.2027", "day": "Mo", "kw": 8, "type": "T"}, {"date": "2027-02-23", "display": "23.02.2027", "day": "Di", "kw": 8, "type": "T"}, {"date": "2027-02-24", "display": "24.02.2027", "day": "Mi", "kw": 8, "type": "T"}, {"date": "2027-02-25", "display": "25.02.2027", "day": "Do", "kw": 8, "type": "T"}, {"date": "2027-02-26", "display": "26.02.2027", "day": "Fr", "kw": 8, "type": "T"}, {"date": "2027-03-01", "display": "01.03.2027", "day": "Mo", "kw": 9, "type": "P"}, {"date": "2027-03-02", "display": "02.03.2027", "day": "Di", "kw": 9, "type": "P"}, {"date": "2027-03-03", "display": "03.03.2027", "day": "Mi", "kw": 9, "type": "P"}, {"date": "2027-03-04", "display": "04.03.2027", "day": "Do", "kw": 9, "type": "P"}, {"date": "2027-03-05", "display": "05.03.2027", "day": "Fr", "kw": 9, "type": "P"}, {"date": "2027-03-08", "display": "08.03.2027", "day": "Mo", "kw": 10, "type": "P"}, {"date": "2027-03-09", "display": "09.03.2027", "day": "Di", "kw": 10, "type": "P"}, {"date": "2027-03-10", "display": "10.03.2027", "day": "Mi", "kw": 10, "type": "P"}, {"date": "2027-03-11", "display": "11.03.2027", "day": "Do", "kw": 10, "type": "P"}, {"date": "2027-03-12", "display": "12.03.2027", "day": "Fr", "kw": 10, "type": "P"}, {"date": "2027-03-15", "display": "15.03.2027", "day": "Mo", "kw": 11, "type": "P"}, {"date": "2027-03-16", "display": "16.03.2027", "day": "Di", "kw": 11, "type": "P"}, {"date": "2027-03-17", "display": "17.03.2027", "day": "Mi", "kw": 11, "type": "P"}, {"date": "2027-03-18", "display": "18.03.2027", "day": "Do", "kw": 11, "type": "P"}, {"date": "2027-03-19", "display": "19.03.2027", "day": "Fr", "kw": 11, "type": "P"}, {"date": "2027-03-22", "display": "22.03.2027", "day": "Mo", "kw": 12, "type": "P"}, {"date": "2027-03-23", "display": "23.03.2027", "day": "Di", "kw": 12, "type": "P"}, {"date": "2027-03-24", "display": "24.03.2027", "day": "Mi", "kw": 12, "type": "P"}, {"date": "2027-03-25", "display": "25.03.2027", "day": "Do", "kw": 12, "type": "P"}, {"date": "2027-03-26", "display": "26.03.2027", "day": "Fr", "kw": 12, "type": "X"}, {"date": "2027-03-29", "display": "29.03.2027", "day": "Mo", "kw": 13, "type": "X"}, {"date": "2027-03-30", "display": "30.03.2027", "day": "Di", "kw": 13, "type": "T"}, {"date": "2027-03-31", "display": "31.03.2027", "day": "Mi", "kw": 13, "type": "T"}, {"date": "2027-04-01", "display": "01.04.2027", "day": "Do", "kw": 13, "type": "T"}, {"date": "2027-04-02", "display": "02.04.2027", "day": "Fr", "kw": 13, "type": "T"}, {"date": "2027-04-05", "display": "05.04.2027", "day": "Mo", "kw": 14, "type": "T"}, {"date": "2027-04-06", "display": "06.04.2027", "day": "Di", "kw": 14, "type": "T"}, {"date": "2027-04-07", "display": "07.04.2027", "day": "Mi", "kw": 14, "type": "T"}, {"date": "2027-04-08", "display": "08.04.2027", "day": "Do", "kw": 14, "type": "T"}, {"date": "2027-04-09", "display": "09.04.2027", "day": "Fr", "kw": 14, "type": "T"}, {"date": "2027-04-12", "display": "12.04.2027", "day": "Mo", "kw": 15, "type": "T"}, {"date": "2027-04-13", "display": "13.04.2027", "day": "Di", "kw": 15, "type": "T"}, {"date": "2027-04-14", "display": "14.04.2027", "day": "Mi", "kw": 15, "type": "T"}, {"date": "2027-04-15", "display": "15.04.2027", "day": "Do", "kw": 15, "type": "T"}, {"date": "2027-04-16", "display": "16.04.2027", "day": "Fr", "kw": 15, "type": "T"}, {"date": "2027-04-19", "display": "19.04.2027", "day": "Mo", "kw": 16, "type": "T"}, {"date": "2027-04-20", "display": "20.04.2027", "day": "Di", "kw": 16, "type": "T"}, {"date": "2027-04-21", "display": "21.04.2027", "day": "Mi", "kw": 16, "type": "T"}, {"date": "2027-04-22", "display": "22.04.2027", "day": "Do", "kw": 16, "type": "T"}, {"date": "2027-04-23", "display": "23.04.2027", "day": "Fr", "kw": 16, "type": "T"}, {"date": "2027-04-26", "display": "26.04.2027", "day": "Mo", "kw": 17, "type": "T"}, {"date": "2027-04-27", "display": "27.04.2027", "day": "Di", "kw": 17, "type": "T"}, {"date": "2027-04-28", "display": "28.04.2027", "day": "Mi", "kw": 17, "type": "T"}, {"date": "2027-04-29", "display": "29.04.2027", "day": "Do", "kw": 17, "type": "T"}, {"date": "2027-04-30", "display": "30.04.2027", "day": "Fr", "kw": 17, "type": "T"}, {"date": "2027-05-03", "display": "03.05.2027", "day": "Mo", "kw": 18, "type": "T"}, {"date": "2027-05-04", "display": "04.05.2027", "day": "Di", "kw": 18, "type": "T"}, {"date": "2027-05-05", "display": "05.05.2027", "day": "Mi", "kw": 18, "type": "SZP"}, {"date": "2027-05-06", "display": "06.05.2027", "day": "Do", "kw": 18, "type": "X"}, {"date": "2027-05-07", "display": "07.05.2027", "day": "Fr", "kw": 18, "type": "U"}, {"date": "2027-05-10", "display": "10.05.2027", "day": "Mo", "kw": 19, "type": "P"}, {"date": "2027-05-11", "display": "11.05.2027", "day": "Di", "kw": 19, "type": "P"}, {"date": "2027-05-12", "display": "12.05.2027", "day": "Mi", "kw": 19, "type": "P"}, {"date": "2027-05-13", "display": "13.05.2027", "day": "Do", "kw": 19, "type": "P"}, {"date": "2027-05-14", "display": "14.05.2027", "day": "Fr", "kw": 19, "type": "P"}, {"date": "2027-05-17", "display": "17.05.2027", "day": "Mo", "kw": 20, "type": "X"}, {"date": "2027-05-18", "display": "18.05.2027", "day": "Di", "kw": 20, "type": "P"}, {"date": "2027-05-19", "display": "19.05.2027", "day": "Mi", "kw": 20, "type": "P"}, {"date": "2027-05-20", "display": "20.05.2027", "day": "Do", "kw": 20, "type": "P"}, {"date": "2027-05-21", "display": "21.05.2027", "day": "Fr", "kw": 20, "type": "P"}, {"date": "2027-05-24", "display": "24.05.2027", "day": "Mo", "kw": 21, "type": "P"}, {"date": "2027-05-25", "display": "25.05.2027", "day": "Di", "kw": 21, "type": "P"}, {"date": "2027-05-26", "display": "26.05.2027", "day": "Mi", "kw": 21, "type": "P"}, {"date": "2027-05-27", "display": "27.05.2027", "day": "Do", "kw": 21, "type": "P"}, {"date": "2027-05-28", "display": "28.05.2027", "day": "Fr", "kw": 21, "type": "P"}, {"date": "2027-05-31", "display": "31.05.2027", "day": "Mo", "kw": 22, "type": "P"}, {"date": "2027-06-01", "display": "01.06.2027", "day": "Di", "kw": 22, "type": "P"}, {"date": "2027-06-02", "display": "02.06.2027", "day": "Mi", "kw": 22, "type": "P"}, {"date": "2027-06-03", "display": "03.06.2027", "day": "Do", "kw": 22, "type": "P"}, {"date": "2027-06-04", "display": "04.06.2027", "day": "Fr", "kw": 22, "type": "P"}, {"date": "2027-06-07", "display": "07.06.2027", "day": "Mo", "kw": 23, "type": "P"}, {"date": "2027-06-08", "display": "08.06.2027", "day": "Di", "kw": 23, "type": "P"}, {"date": "2027-06-09", "display": "09.06.2027", "day": "Mi", "kw": 23, "type": "P"}, {"date": "2027-06-10", "display": "10.06.2027", "day": "Do", "kw": 23, "type": "P"}, {"date": "2027-06-11", "display": "11.06.2027", "day": "Fr", "kw": 23, "type": "P"}, {"date": "2027-06-14", "display": "14.06.2027", "day": "Mo", "kw": 24, "type": "P"}, {"date": "2027-06-15", "display": "15.06.2027", "day": "Di", "kw": 24, "type": "P"}, {"date": "2027-06-16", "display": "16.06.2027", "day": "Mi", "kw": 24, "type": "P"}, {"date": "2027-06-17", "display": "17.06.2027", "day": "Do", "kw": 24, "type": "P"}, {"date": "2027-06-18", "display": "18.06.2027", "day": "Fr", "kw": 24, "type": "P"}, {"date": "2027-06-21", "display": "21.06.2027", "day": "Mo", "kw": 25, "type": "P"}, {"date": "2027-06-22", "display": "22.06.2027", "day": "Di", "kw": 25, "type": "P"}, {"date": "2027-06-23", "display": "23.06.2027", "day": "Mi", "kw": 25, "type": "P"}, {"date": "2027-06-24", "display": "24.06.2027", "day": "Do", "kw": 25, "type": "P"}, {"date": "2027-06-25", "display": "25.06.2027", "day": "Fr", "kw": 25, "type": "P"}, {"date": "2027-06-28", "display": "28.06.2027", "day": "Mo", "kw": 26, "type": "P"}, {"date": "2027-06-29", "display": "29.06.2027", "day": "Di", "kw": 26, "type": "P"}, {"date": "2027-06-30", "display": "30.06.2027", "day": "Mi", "kw": 26, "type": "P"}, {"date": "2027-07-01", "display": "01.07.2027", "day": "Do", "kw": 26, "type": "P"}, {"date": "2027-07-02", "display": "02.07.2027", "day": "Fr", "kw": 26, "type": "P"}, {"date": "2027-07-05", "display": "05.07.2027", "day": "Mo", "kw": 27, "type": "P"}, {"date": "2027-07-06", "display": "06.07.2027", "day": "Di", "kw": 27, "type": "P"}, {"date": "2027-07-07", "display": "07.07.2027", "day": "Mi", "kw": 27, "type": "P"}, {"date": "2027-07-08", "display": "08.07.2027", "day": "Do", "kw": 27, "type": "P"}, {"date": "2027-07-09", "display": "09.07.2027", "day": "Fr", "kw": 27, "type": "P"}, {"date": "2027-07-12", "display": "12.07.2027", "day": "Mo", "kw": 28, "type": "U"}, {"date": "2027-07-13", "display": "13.07.2027", "day": "Di", "kw": 28, "type": "U"}, {"date": "2027-07-14", "display": "14.07.2027", "day": "Mi", "kw": 28, "type": "U"}, {"date": "2027-07-15", "display": "15.07.2027", "day": "Do", "kw": 28, "type": "U"}, {"date": "2027-07-16", "display": "16.07.2027", "day": "Fr", "kw": 28, "type": "U"}, {"date": "2027-07-19", "display": "19.07.2027", "day": "Mo", "kw": 29, "type": "U"}, {"date": "2027-07-20", "display": "20.07.2027", "day": "Di", "kw": 29, "type": "U"}, {"date": "2027-07-21", "display": "21.07.2027", "day": "Mi", "kw": 29, "type": "U"}, {"date": "2027-07-22", "display": "22.07.2027", "day": "Do", "kw": 29, "type": "U"}, {"date": "2027-07-23", "display": "23.07.2027", "day": "Fr", "kw": 29, "type": "U"}, {"date": "2027-07-26", "display": "26.07.2027", "day": "Mo", "kw": 30, "type": "U"}, {"date": "2027-07-27", "display": "27.07.2027", "day": "Di", "kw": 30, "type": "U"}, {"date": "2027-07-28", "display": "28.07.2027", "day": "Mi", "kw": 30, "type": "U"}, {"date": "2027-07-29", "display": "29.07.2027", "day": "Do", "kw": 30, "type": "U"}, {"date": "2027-07-30", "display": "30.07.2027", "day": "Fr", "kw": 30, "type": "U"}, {"date": "2027-08-02", "display": "02.08.2027", "day": "Mo", "kw": 31, "type": "P"}, {"date": "2027-08-03", "display": "03.08.2027", "day": "Di", "kw": 31, "type": "P"}, {"date": "2027-08-04", "display": "04.08.2027", "day": "Mi", "kw": 31, "type": "P"}, {"date": "2027-08-05", "display": "05.08.2027", "day": "Do", "kw": 31, "type": "P"}, {"date": "2027-08-06", "display": "06.08.2027", "day": "Fr", "kw": 31, "type": "P"}, {"date": "2027-08-09", "display": "09.08.2027", "day": "Mo", "kw": 32, "type": "P"}, {"date": "2027-08-10", "display": "10.08.2027", "day": "Di", "kw": 32, "type": "P"}, {"date": "2027-08-11", "display": "11.08.2027", "day": "Mi", "kw": 32, "type": "P"}, {"date": "2027-08-12", "display": "12.08.2027", "day": "Do", "kw": 32, "type": "P"}, {"date": "2027-08-13", "display": "13.08.2027", "day": "Fr", "kw": 32, "type": "P"}, {"date": "2027-08-16", "display": "16.08.2027", "day": "Mo", "kw": 33, "type": "P"}, {"date": "2027-08-17", "display": "17.08.2027", "day": "Di", "kw": 33, "type": "P"}, {"date": "2027-08-18", "display": "18.08.2027", "day": "Mi", "kw": 33, "type": "P"}, {"date": "2027-08-19", "display": "19.08.2027", "day": "Do", "kw": 33, "type": "P"}, {"date": "2027-08-20", "display": "20.08.2027", "day": "Fr", "kw": 33, "type": "P"}, {"date": "2027-08-23", "display": "23.08.2027", "day": "Mo", "kw": 34, "type": "P"}, {"date": "2027-08-24", "display": "24.08.2027", "day": "Di", "kw": 34, "type": "P"}, {"date": "2027-08-25", "display": "25.08.2027", "day": "Mi", "kw": 34, "type": "P"}, {"date": "2027-08-26", "display": "26.08.2027", "day": "Do", "kw": 34, "type": "P"}, {"date": "2027-08-27", "display": "27.08.2027", "day": "Fr", "kw": 34, "type": "T"}, {"date": "2027-08-30", "display": "30.08.2027", "day": "Mo", "kw": 35, "type": "T"}, {"date": "2027-08-31", "display": "31.08.2027", "day": "Di", "kw": 35, "type": "P"}];
+
+const days=['Mo','Di','Mi','Do','Fr'];
+
+const todayEl=document.getElementById('today'), weekEl=document.getElementById('week'), tasksEl=document.getElementById('tasks'), calEl=document.getElementById('calendar');
+
+
+const DEFAULT_COLORS={P:'#2563eb',T:'#7c3aed',U:'#dc2626',X:'#d97706',SZP:'#16a34a'};
+const KEY='turnus_pro_';
+const COLORKEY='turnus_shift_colors';
+
+function colors(){
+ try{return {...DEFAULT_COLORS,...JSON.parse(localStorage.getItem(COLORKEY)||'{}')}}catch(e){return {...DEFAULT_COLORS}}
+}
+function saveColors(c){localStorage.setItem(COLORKEY,JSON.stringify(c))}
+function data(date){
+ try{
+   const d=JSON.parse(localStorage.getItem(KEY+date));
+   if(!d) return {tasks:[],done:false,priority:'normal'};
+   if(!Array.isArray(d.tasks)) d.tasks=d.task?[{text:d.task,done:!!d.done}]:[];
+   return {tasks:d.tasks||[],done:!!d.done,priority:d.priority||'normal'};
+ }catch(e){return {tasks:[],done:false,priority:'normal'}}
+}
+function save(date,d){
+ d.done=Array.isArray(d.tasks)&&d.tasks.length>0&&d.tasks.every(t=>t.done);
+ localStorage.setItem(KEY+date,JSON.stringify(d))
+}
+function shiftColor(type){return colors()[type]||'#2563eb'}
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]))}
+
+function editCard(x){
+ const s=data(x.date), el=document.createElement('div'); el.className='card';
+ const taskHTML=(s.tasks||[]).map((t,i)=>`
+   <div class="taskitem">
+     <input type="checkbox" data-task="${i}" ${t.done?'checked':''} style="width:21px;height:21px">
+     <span class="${t.done?'done':''}">${escapeHTML(t.text)}</span>
+     <button type="button" data-delete="${i}" aria-label="Aufgabe löschen">✕</button>
+   </div>`).join('');
+ el.innerHTML=`<div class="big">${x.day} · ${x.display}</div>
+ <div class="muted">Kalenderwoche ${x.kw}</div>
+ <span class="badge" style="background:${shiftColor(x.type)}22;color:${shiftColor(x.type)};border:1px solid ${shiftColor(x.type)}55">${x.type}</span>
+ <div class="tasktitle">Aufgaben & Notizen</div>
+ <div class="taskbox">
+   ${taskHTML || '<div class="muted" style="padding:10px 0">Noch keine Aufgaben.</div>'}
+   <div class="taskrow">
+     <input type="text" class="newtask" placeholder="Neue Aufgabe eingeben …">
+     <button type="button" class="addbtn">Hinzufügen</button>
+   </div>
+ </div>
+ <div class="row"><b>Priorität:</b><div class="priority">
+ <button type="button" data-p="normal" class="${s.priority==='normal'?'sel':''}">Normal</button>
+ <button type="button" data-p="high" class="${s.priority==='high'?'sel':''}">🔴 Hoch</button></div></div>`;
+
+ el.querySelector('.addbtn').onclick=()=>{
+   const input=el.querySelector('.newtask'), text=input.value.trim();
+   if(!text)return;
+   const q=data(x.date); q.tasks.push({text,done:false}); save(x.date,q); renderAllViews();
+ };
+ el.querySelector('.newtask').onkeydown=e=>{if(e.key==='Enter')el.querySelector('.addbtn').click()};
+ el.querySelectorAll('[data-task]').forEach(cb=>cb.onchange=()=>{
+   const q=data(x.date), i=Number(cb.dataset.task); if(q.tasks[i])q.tasks[i].done=cb.checked; save(x.date,q); renderAllViews();
+ });
+ el.querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>{
+   const q=data(x.date); q.tasks.splice(Number(b.dataset.delete),1); save(x.date,q); renderAllViews();
+ });
+ el.querySelectorAll('.priority button').forEach(b=>b.onclick=()=>{
+   const q=data(x.date); q.priority=b.dataset.p; save(x.date,q); renderAllViews();
+ });
+ return el;
+}
+
+function renderToday(){
+ todayEl.innerHTML='';
+ const x=current();
+ if(!x){
+ const n=nextScheduled();
+ todayEl.innerHTML=`<div class="card hero">
+ <div class="big">Heute</div>
+ <div class="muted">Für heute ist kein Turnus eingetragen.</div>
+ <div class="statgrid">
+   <div class="stat"><b>${n.day}</b>Nächster Tag</div>
+   <div class="stat"><b>${n.display}</b>Datum</div>
+   <div class="stat"><b>${n.type}</b>Dienst</div>
+ </div>
+ </div>
+ <div class="card"><b>Nächster geplanter Tag</b><div class="muted">${n.day}, ${n.display} · KW ${n.kw}</div></div>`;
+ return
+}
+ const s=data(x.date), el=document.createElement('div'); el.className='card hero';
+ el.innerHTML=`<div class="big">${x.day}, ${x.display}</div><div class="muted">KW ${x.kw} · Dienst: ${x.type}</div>
+ <span class="badge ${x.type}">${x.type}</span>
+ <div class="statgrid"><div class="stat"><b>${s.done?'✓':'—'}</b>Status</div><div class="stat"><b>${(s.tasks||[]).length}</b>Aufgabe</div><div class="stat"><b>${s.priority==='high'?'Hoch':'Normal'}</b>Priorität</div></div>`;
+ todayEl.appendChild(el); todayEl.appendChild(editCard(x));
+}
+
+function renderWeek(){
+ weekEl.innerHTML=''; const x=current(); if(!x){
+ const n=nextScheduled();
+ const list=schedule.filter(a=>a.kw===n.kw);
+ weekEl.innerHTML='<div class="card"><div class="weekhead"><span>Nächste Woche im Plan</span><span>KW '+n.kw+'</span></div><div class="muted">'+list[0].display+' – '+list[list.length-1].display+'</div></div>';
+ const c=document.createElement('div'); c.className='card';
+ const grid=document.createElement('div'); grid.className='days';
+ list.forEach(a=>{const s=data(a.date),m=document.createElement('div');m.className='mini';m.innerHTML=`<strong>${a.day} · ${a.display}</strong><small>${a.type}</small><span class="dot ${s.done?'done':''}">${(s.tasks||[]).map(t=>t.text).join(' · ')||'Keine Aufgabe'}</span>`;grid.appendChild(m)});
+ c.appendChild(grid); weekEl.appendChild(c); return
+}
+ const list=schedule.filter(a=>a.kw===x.kw), c=document.createElement('div'); c.className='card';
+ const done=list.filter(a=>data(a.date).done).length, pct=Math.round(done/list.length*100);
+ c.innerHTML=`<div class="weekhead"><span>KW ${x.kw}</span><span>${done} / ${list.length} erledigt</span></div><div class="progress"><div class="bar" style="width:${pct}%"></div></div>`;
+ const grid=document.createElement('div');grid.className='days';grid.style.marginTop='12px';
+ list.forEach(a=>{const s=data(a.date),m=document.createElement('div');m.className='mini';
+ m.innerHTML=`<strong>${a.day} · ${a.display}</strong><small>${a.type}</small><span class="dot ${s.done?'done':''}">${(s.tasks||[]).map(t=>t.text).join(' · ')||'Keine Aufgabe'}</span>`;grid.appendChild(m)}); c.appendChild(grid);weekEl.appendChild(c);
+}
+
+function renderTasks(){
+ tasksEl.innerHTML='<div class="card"><b>Meine offenen Aufgaben</b><div class="muted">Alle Aufgaben mit Priorität und Status.</div></div>';
+ const list=schedule.filter(x=>(data(x.date).tasks||[]).map(t=>t.text).join(' ') && !data(x.date).done);
+ if(!list.length){tasksEl.innerHTML+='<div class="card empty">🎉 Keine offenen Aufgaben.</div>';return}
+ list.forEach(x=>tasksEl.appendChild(editCard(x)));
+}
+
+function renderAll(filter=''){
+ calEl.innerHTML='';
+ let groups={};
+ schedule.filter(x=>(x.display+' KW'+x.kw+' '+x.type+' '+(data(x.date).tasks||[]).map(t=>t.text).join(' ')).toLowerCase().includes(filter.toLowerCase())).forEach(x=>{(groups[x.kw]??=[]).push(x)});
+ Object.keys(groups).forEach(kw=>{const list=groups[kw],sec=document.createElement('div');sec.className='card';
+ sec.innerHTML=`<div class="weekhead"><span>KW ${kw}</span><span>${list[0].display} – ${list[list.length-1].display}</span></div>`;
+ list.forEach(x=>{const s=data(x.date);const row=document.createElement('div');row.className='mini';row.style.marginTop='7px';
+ row.innerHTML=`<strong>${x.day} · ${x.display} · ${x.type}</strong><small>${s.done?'✓ Erledigt':'Offen'} · ${s.priority==='high'?'🔴 Hoch':'Normal'}</small><span class="dot">${(s.tasks||[]).map(t=>t.text).join(' · ')||'Keine Aufgabe'}</span>`;sec.appendChild(row)});calEl.appendChild(sec)})
+}
+
+
+function applyAppearance(){
+ const mode=localStorage.getItem('turnus_theme_mode')||'system';
+ document.body.classList.toggle('dark',mode==='dark'||(mode==='system'&&window.matchMedia('(prefers-color-scheme: dark)').matches));
+ document.body.classList.toggle('compact',(localStorage.getItem('turnus_density')||'normal')==='compact');
+ document.documentElement.style.setProperty('--blue',localStorage.getItem('turnus_accent')||'#2563eb');
+ const c=colors();
+ Object.keys(c).forEach(k=>document.documentElement.style.setProperty('--shift-'+k,c[k]));
+}
+function renderSettings(){
+ const mode=localStorage.getItem('turnus_theme_mode')||'system';
+ const accent=localStorage.getItem('turnus_accent')||'#2563eb';
+ const density=localStorage.getItem('turnus_density')||'normal';
+ document.getElementById('themeMode').value=mode;
+ document.getElementById('accentMode').value=accent;
+ document.getElementById('densityMode').value=density;
+ const c=colors();
+ ['P','T','U','X','SZP'].forEach(k=>document.getElementById('c'+k).value=c[k]);
+}
+function exportAllData(){
+ const obj={version:1,settings:{theme:localStorage.getItem('turnus_theme_mode')||'system',accent:localStorage.getItem('turnus_accent')||'#2563eb',density:localStorage.getItem('turnus_density')||'normal',colors:colors()},days:{}};
+ schedule.forEach(x=>{obj.days[x.date]=data(x.date)});
+ const blob=new Blob([JSON.stringify(obj,null,2)],{type:'application/json'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='turnusplan-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+function bindSettings(){
+ document.getElementById('themeMode').onchange=e=>{localStorage.setItem('turnus_theme_mode',e.target.value);applyAppearance()};
+ document.getElementById('accentMode').onchange=e=>{localStorage.setItem('turnus_accent',e.target.value);applyAppearance()};
+ document.getElementById('densityMode').onchange=e=>{localStorage.setItem('turnus_density',e.target.value);applyAppearance()};
+ ['P','T','U','X','SZP'].forEach(k=>document.getElementById('c'+k).oninput=e=>{const c=colors();c[k]=e.target.value;saveColors(c);renderAllViews()});
+ document.getElementById('exportData').onclick=exportAllData;
+ document.getElementById('importData').onclick=()=>document.getElementById('importFile').click();
+ document.getElementById('importFile').onchange=e=>{
+   const f=e.target.files[0]; if(!f)return;
+   const r=new FileReader();
+   r.onload=()=>{try{
+     const o=JSON.parse(r.result);
+     if(o.settings){localStorage.setItem('turnus_theme_mode',o.settings.theme||'system');localStorage.setItem('turnus_accent',o.settings.accent||'#2563eb');localStorage.setItem('turnus_density',o.settings.density||'normal');if(o.settings.colors)saveColors({...DEFAULT_COLORS,...o.settings.colors})}
+     Object.entries(o.days||{}).forEach(([d,v])=>save(d,v));
+     applyAppearance();renderAllViews();alert('Daten erfolgreich importiert.');
+   }catch(err){alert('Import fehlgeschlagen. Bitte eine gültige JSON-Sicherung wählen.')}};
+   r.readAsText(f); e.target.value='';
+ };
+ document.getElementById('resetData').onclick=()=>{
+   if(!confirm('Wirklich alle Aufgaben und Einstellungen löschen?'))return;
+   Object.keys(localStorage).filter(k=>k.startsWith(KEY)||k===COLORKEY||k.startsWith('turnus_')).forEach(k=>localStorage.removeItem(k));
+   applyAppearance();renderSettings();renderAllViews();
+ };
+}
+
+function renderAllViews(){renderToday();renderWeek();renderTasks();renderAll(document.getElementById('search').value||''); if(document.getElementById('settings').classList.contains('active')) renderSettings()}
+function goToday(){document.querySelector('[data-tab="today"]').click();window.scrollTo({top:0,behavior:'smooth'})}
+document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.nav button').forEach(z=>z.classList.remove('active'));document.querySelectorAll('.view').forEach(z=>z.classList.remove('active'));b.classList.add('active');document.getElementById(b.dataset.tab).classList.add('active');renderAllViews();if(b.dataset.tab==='settings')renderSettings()});
+document.getElementById('search').oninput=e=>renderAll(e.target.value);
+document.getElementById('theme').onclick=()=>{
+ const next=document.body.classList.contains('dark')?'light':'dark';
+ localStorage.setItem('turnus_theme_mode',next); applyAppearance(); renderSettings();
+ document.getElementById('theme').textContent=document.body.classList.contains('dark')?'☀️':'☾';
+};
+applyAppearance(); bindSettings(); renderSettings();
+document.getElementById('theme').textContent=document.body.classList.contains('dark')?'☀️':'☾';
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+renderAllViews();
+</script>
+</body>
+</html>

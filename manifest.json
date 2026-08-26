@@ -1,0 +1,10 @@
+{
+  "name": "Turnusplan GEN 25 A",
+  "short_name": "Turnusplan",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f4f6fa",
+  "theme_color": "#111827",
+  "orientation": "portrait",
+  "lang": "de"
+}

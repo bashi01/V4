@@ -1,0 +1,2 @@
+Turnusplan GEN 25 A – Pro v4
+Neue Funktionen: mehrere Aufgaben pro Tag, Textaufgaben, Schichtfarben, Einstellungsseite, Theme Hell/Dunkel/System, Akzentfarbe, kompakte Ansicht, Backup-Export/Import und Zurücksetzen.
